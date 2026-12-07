@@ -14,7 +14,7 @@ const labels={
  title:["泌尿肿瘤治疗交互基准","Treatment interactions in urological cancer trials"],
  intro:["选择试验、终点和治疗对比，查看转录组签名的效应量、置信区间与多重检验结果。","Explore transcriptomic signatures by trial, endpoint and treatment contrast, with uncertainty intervals and multiplicity adjustments."],
  sheet:["补表","Table"],trial:["队列","Cohort"],endpoint:["终点","Endpoint"],find:["检索行内文字","Search rows"],export:["下载筛选结果 CSV","Download filtered CSV"],figure:["选择图件","Select figure"],svg:["下载矢量图","Download SVG"],
- method:["数据对应 Codex 大修版主文和补表。R 包包括完整汇总表，以及独立的交互检验、单臂随机对照和 PFS 合并函数。","Results correspond to the Codex manuscript and supplement. The R package provides the aggregate tables and separate functions for interactions, single-arm random controls and PFS pooling."],pkg:["R 源码包 0.2.0","R source package 0.2.0"],xlsx:["完整 Excel 补表","Supplement workbook"]
+ method:["数据对应 Codex 大修版主文和补表。R 包包括完整汇总表，以及独立的交互检验、单臂随机对照和 PFS 合并函数。","Results correspond to the Codex manuscript and supplement. The R package provides the aggregate tables and separate functions for interactions, single-arm random controls and PFS pooling."],pkg:["R 源码包 0.2.3","R source package 0.2.3"],xlsx:["完整 Excel 补表","Supplement workbook"]
 };
 const sheets={
  S1:["队列清单（含排除项）","Cohort manifest including exclusions"],S1B:["事件映射与分母","Event coding and denominators"],S2:["签名与基因成员","Signature membership"],
@@ -29,7 +29,8 @@ const details={
  S5:["CheckMate 的描述性数据含 311 例；CM-025 随机比较只使用 250 例。空格表示无可用估计。","Descriptive CheckMate results cover 311 samples. The randomized CM-025 contrast uses 250. Blank cells denote unavailable estimates."],
  S6A:["HR 与 pair_logrank_p 均比较联合方案与舒尼替尼；global_logrank_p 包含该层的所有治疗臂。","HR and pair_logrank_p compare combination versus sunitinib. The global test includes all arms in the stratum."]
 };
-const figs=[["队列与样本量","Cohort assembly"],["精确长度随机对照","Exact-size random controls"],["按试验和终点的治疗交互","Trial-specific interactions"],["基线预后与算法敏感性","Prognosis and method sensitivity"],["跨队列单臂关联","Cross-cohort single-arm associations"],["连续交互与分层 PFS","Continuous interactions and stratified PFS"]];
+const figs=[["队列与样本量","Cohort assembly"],["精确长度随机对照","Exact-size random controls"],["按试验和终点的治疗交互","Trial-specific interactions"],["基线预后与算法敏感性","Prognosis and method sensitivity"],["跨队列单臂关联","Cross-cohort single-arm associations"],["连续交互与分层 PFS","Continuous interactions and stratified PFS"],["三签名跨试验复核与错配分解","Three-signature cross-trial replication & mismatch audit"]];
+const figFiles=["Figure_1_Codex_v1.svg","Figure_2_Codex_v1.svg","Figure_3_Codex_v1.svg","Figure_4_Codex_v1.svg","Figure_5_Codex_v1.svg","Figure_6_Codex_v1.svg","Figure_7_Codex_v2_7.svg"];
 const t=pair=>pair[en?1:0];
 const obj=id=>TABLES[id].rows.map(r=>Object.fromEntries(TABLES[id].cols.map((v,j)=>[v,r[j]])));
 function options(el,entries,value){el.replaceChildren(...entries.map(([key,name])=>new Option(name,key)));if(entries.some(v=>v[0]===value))el.value=value;}
@@ -93,7 +94,7 @@ function draw(){
  $("prev").disabled=!page;$("next").disabled=(page+1)*25>=matched.length;
  $("definition").textContent=t(details[key]||sheets[key]);
 }
-function figure(){const j=Number($("fig").value),source="Figure_"+j+"_Codex_v1.svg";$("plot").src=source;$("plot").alt=t(figs[j-1]);$("svg").href=source;$("caption").textContent=t(figs[j-1]);}
+function figure(){const j=Number($("fig").value),source=figFiles[j-1];$("plot").src=source;$("plot").alt=t(figs[j-1]);$("svg").href=source;$("caption").textContent=t(figs[j-1]);}
 function language(){
  document.documentElement.lang=en?"en":"zh-CN";document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(labels[el.dataset.t]));
  $("lang").textContent=en?"中文":"English";
@@ -110,7 +111,7 @@ $("prev").onclick=()=>{page--;draw();};$("next").onclick=()=>{page++;draw();};
 $("fig").onchange=figure;$("lang").onclick=()=>{en=!en;language();};
 $("csv").onclick=()=>{const key=$("sheet").value;const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
  const blob=new Blob(["\uFEFF"+[TABLES[key].cols,...matched].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=key+"_Codex_v2.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=key+"_Codex_v2_3.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 language();
 
 document.addEventListener("click",event=>{
